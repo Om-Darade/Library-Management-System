@@ -1,0 +1,179 @@
+<html>
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library — Student Login</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .btn-gold {
+            width: 100%;
+            margin-top: 8px;
+            padding: 13px;
+            font-size: 15px;
+        }
+
+        .pw-wrap {
+            position: relative;
+        }
+
+        .pw-wrap .toggle-pw {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .pw-wrap .toggle-pw:hover {
+            color: var(--gold);
+        }
+
+        .divider-or {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0 20px;
+        }
+
+        .divider-or::before,
+        .divider-or::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .divider-or span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .auth-image-side {
+            background: linear-gradient(160deg, #0d1a2a 0%, #0a0c10 100%);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-page">
+        <div class="auth-bg"></div>
+        <div class="auth-card">
+
+            <div class="auth-image-side">
+                <div class="book-icon">🎓</div>
+                <div class="logo-big" style="color:var(--accent)">LIBRARY</div>
+                <div class="logo-sub">Student Portal</div>
+                <div style="margin-top:32px;text-align:center;position:relative">
+                    <div style="font-size:13px;color:var(--muted);line-height:1.9">
+                        Borrow books, track due dates,<br>and manage your subscription<br>with ease.
+                    </div>
+                </div>
+                <div
+                    style="margin-top:32px;position:relative;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;padding:16px 20px">
+                    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Your Library Benefits</div>
+                    <div style="font-size:13px;display:flex;flex-direction:column;gap:6px">
+                        <span style="color:var(--text)">📚 Access 500+ books</span>
+                        <span style="color:var(--text)">🔖 Borrow up to 3 at once</span>
+                        <span style="color:var(--text)">📅 30-day loan period</span>
+                        <span style="color:var(--text)">🔔 Due date reminders</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-form-side">
+                <div style="margin-bottom:32px">
+                    <div
+                        style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:8px">
+                        Student Portal</div>
+                    <h2>Student Login</h2>
+                    <p>Enter your credentials to access your library dashboard</p>
+                </div>
+
+                <form id="studentLoginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" placeholder="student@college.edu" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="pw-wrap">
+                            <input type="password" class="form-control" id="password" placeholder="Enter your password"
+                                required>
+                            <button type="button" class="toggle-pw" onclick="togglePw()">👁</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-gold" style="background:var(--accent);border-color:var(--accent);color:#fff"
+                        id="loginBtn" type="submit">
+                        <span id="btnText">Sign In</span>
+                    </button>
+                </form>
+
+                <div class="divider-or"><span>or</span></div>
+                <a href="login.html" class="btn btn-outline" style="width:100%;justify-content:center">
+                    🔐 Admin Login
+                </a>
+
+                <div class="auth-links" style="margin-top:20px">
+                    <a href="forgot-password.html">Forgot Password?</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script>
+        function togglePw() {
+            const pw = document.getElementById('password');
+            pw.type = pw.type === 'password' ? 'text' : 'password';
+        }
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const txt = document.getElementById('btnText');
+            btn.disabled = true;
+            txt.innerHTML = '⏳ Signing in...';
+
+            try {
+                const res = await fetch('http://localhost:3000/student-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('email').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    // ── Save logged in student info to sessionStorage ──
+                    sessionStorage.setItem('student', JSON.stringify(data.user));
+                    showToast('Welcome back! Redirecting...', 'success');
+                    setTimeout(() => window.location.href = 'dashboard.html', 1000);
+                } else {
+                    showToast(data.message || 'Invalid credentials.', 'error');
+                    btn.disabled = false;
+                    txt.textContent = 'Sign In';
+                }
+            } catch {
+                showToast('Server not running!', 'error');
+                btn.disabled = false;
+                txt.textContent = 'Sign In';
+            }
+        }
+        function showToast(msg, type = 'success') {
+            let c = document.getElementById('tc');
+            if (!c) { c = document.createElement('div'); c.id = 'tc'; c.className = 'toast-container'; document.body.appendChild(c); }
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.innerHTML = `<span class="toast-icon">${type === 'success' ? '✅' : '❌'}</span><span class="toast-msg">${msg}</span>`;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 3500);
+        }
+    </script>
+</body>
+
+</html>

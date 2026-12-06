@@ -1,0 +1,162 @@
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library — Manage Students</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .filter-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .filter-bar input, .filter-bar select { padding:8px 14px; background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-family:inherit; font-size:13px; outline:none; }
+    .filter-bar input:focus, .filter-bar select:focus { border-color:var(--gold); }
+    .student-av { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--gold),var(--gold2)); display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:var(--bg); }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<div id="sidebar-placeholder"></div>
+
+<main class="main-content fade-in">
+  <div class="page-header">
+    <div class="breadcrumb">Home / Students / <span>Manage Students</span></div>
+    <h1>Manage Students</h1>
+    <p>View and manage all registered students in your library.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header-custom">
+      <h3>🎓 All Students</h3>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="badge badge-blue" id="studentCount">5 Students</span>
+        <a href="addstudent.html" class="btn btn-gold btn-sm">+ Add New</a>
+      </div>
+    </div>
+    <div style="padding:16px 24px;border-bottom:1px solid var(--border)">
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Search by name or email..." style="flex:1;min-width:200px" oninput="filterStudents()">
+        <select id="statusFilter" onchange="filterStudents()">
+          <option value="">All Status</option>
+          <option value="Active">Active</option>
+          <option value="Expired">Expired</option>
+        </select>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="lib-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th>Email</th>
+              <th>Books Borrowed</th>
+              <th>Subscription Start</th>
+              <th>Subscription End</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+<script src="components.js"></script>
+<script>
+  document.getElementById('nav-placeholder').innerHTML = getTopNav('ADMIN');
+  document.getElementById('sidebar-placeholder').innerHTML = getSidebar();
+
+  let students = [];
+
+  // ── Fetch from DB on page load ──
+  async function loadStudents() {
+    try {
+      const res  = await fetch('http://localhost:3000/students');
+      const data = await res.json();
+      if (data.success) {
+        students = data.data;
+        renderTable(students);
+      } else {
+        showToast('Failed to load students', 'error');
+      }
+    } catch {
+      showToast('Server not running!', 'error');
+    }
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('tableBody');
+    document.getElementById('studentCount').textContent = data.length + ' Students';
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--muted)">No students found</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(s => {
+      const subStatus = s.sub_status || s.status || 'N/A';
+      const subStart  = s.start_date  ? new Date(s.start_date).toLocaleDateString('en-IN')  : 'N/A';
+      const subEnd    = s.end_date    ? new Date(s.end_date).toLocaleDateString('en-IN')    : 'N/A';
+      return `
+        <tr>
+          <td style="color:var(--muted)">${String(s.id).padStart(3,'0')}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="student-av">${s.name.charAt(0).toUpperCase()}</div>
+              <div>
+                <div style="font-size:13px;font-weight:500">${s.name}</div>
+                <div style="font-size:11px;color:var(--muted)">${s.course || 'N/A'}</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-size:13px;color:var(--muted)">${s.email}</td>
+          <td style="text-align:center">
+            <span class="badge ${s.books_borrowed > 0 ? 'badge-blue' : 'badge-gold'}">${s.books_borrowed || 0}</span>
+          </td>
+          <td style="font-size:13px">${subStart}</td>
+          <td style="font-size:13px">${subEnd}</td>
+          <td><span class="badge ${subStatus === 'Active' ? 'badge-green' : 'badge-red'}">${subStatus}</span></td>
+          <td>
+            <button class="btn btn-outline btn-sm" onclick="viewStudent(${s.id})">👁 View</button>
+            <button class="btn btn-danger-soft btn-sm" onclick="deleteStudent(${s.id})" style="margin-left:6px">🗑</button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function filterStudents() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const status = document.getElementById('statusFilter').value;
+    const filtered = students.filter(s =>
+      (!search || s.name.toLowerCase().includes(search) || s.email.toLowerCase().includes(search)) &&
+      (!status || (s.sub_status || s.status) === status)
+    );
+    renderTable(filtered);
+  }
+
+  function viewStudent(id) {
+    const s = students.find(x => x.id === id);
+    alert(`👤 Student Details\n\nName    : ${s.name}\nEmail   : ${s.email}\nCourse  : ${s.course || 'N/A'}\nRoll No : ${s.roll_no || 'N/A'}\nPhone   : ${s.phone || 'N/A'}\nBorrowed: ${s.books_borrowed || 0} books\nStatus  : ${s.sub_status || s.status}`);
+  }
+
+  async function deleteStudent(id) {
+    if (!confirm('Remove this student permanently?')) return;
+    try {
+      const res  = await fetch(`http://localhost:3000/student/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Student removed!', 'success');
+        loadStudents(); // reload fresh from DB
+      } else {
+        showToast(data.message, 'error');
+      }
+    } catch {
+      showToast('Server error!', 'error');
+    }
+  }
+
+  loadStudents(); // run on page load
+</script>
+</body>
+</html>

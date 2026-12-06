@@ -1,0 +1,196 @@
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library — Purchase-history</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .filter-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; } 
+    .filter-bar input, .filter-bar select {
+      padding:8px 14px; background:var(--bg); border:1px solid var(--border);
+      border-radius:8px; color:var(--text); font-family:inherit; font-size:13px; outline:none;
+    }
+    .filter-bar input:focus, .filter-bar select:focus { border-color:var(--gold); }
+    .revenue-card {
+      background: linear-gradient(135deg, rgba(201,168,76,.12), rgba(201,168,76,.04));
+      border:1px solid var(--gold); border-radius:16px; padding:24px;
+    }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<div id="sidebar-placeholder"></div>
+
+<main class="main-content fade-in">
+  <div class="page-header">
+    <div class="breadcrumb">Home / Subscription / <span>Purchase History</span></div>
+    <h1>Purchase History</h1>
+    <p>View all subscription purchases and revenue overview.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px">
+    <div class="revenue-card">
+      <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Total Revenue</div>
+      <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:900;color:var(--gold)" id="stat-revenue">0</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">All time earnings</div>
+    </div>
+    <div class="stat-card gold fade-in delay-1" style="margin:0">
+      <div class="icon" style="background:rgba(201,168,76,.15)">💳</div>
+      <div class="value" id="stat-total">0</div>
+      <div class="label">Total Purchases</div>
+    </div>
+    <div class="stat-card green fade-in delay-2" style="margin:0">
+      <div class="icon" style="background:rgba(34,197,94,.15)">✅</div>
+      <div class="value" id="stat-active">0</div>
+      <div class="label">Active</div>
+    </div>
+    <div class="stat-card red fade-in delay-3" style="margin:0">
+      <div class="icon" style="background:rgba(239,68,68,.15)">⏰</div>
+      <div class="value" id="stat-expired">0</div>
+      <div class="label">Expired</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px">
+    <div class="card" style="margin:0"><div class="card-body">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Monthly Plan</div>
+      <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--text)" id="rev-monthly">0</div>
+      <div style="font-size:11px;color:var(--muted)" id="cnt-monthly">0 purchases</div>
+    </div></div>
+    <div class="card" style="margin:0"><div class="card-body">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Quarterly Plan</div>
+      <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--gold)" id="rev-quarterly">0</div>
+      <div style="font-size:11px;color:var(--muted)" id="cnt-quarterly">0 purchases</div>
+    </div></div>
+    <div class="card" style="margin:0"><div class="card-body">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Annual Plan</div>
+      <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--green)" id="rev-annual">0</div>
+      <div style="font-size:11px;color:var(--muted)" id="cnt-annual">0 purchases</div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header-custom">
+      <h3>🕐 All Transactions</h3>
+      <span class="badge badge-gold" id="historyCount">0 Records</span>
+    </div>
+    <div style="padding:16px 24px;border-bottom:1px solid var(--border)">
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Search student or plan..." style="flex:1;min-width:200px" oninput="filterHistory()">
+        <select id="planFilter" onchange="filterHistory()">
+          <option value="">All Plans</option>
+          <option>Monthly</option>
+          <option>Quarterly</option>
+          <option>Annual</option>
+        </select>
+        <select id="statusFilter" onchange="filterHistory()">
+          <option value="">All Status</option>
+          <option value="Active">Active</option>
+          <option value="Expired">Expired</option>
+        </select>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="lib-table">
+          <thead>
+            <tr><th>#</th><th>Student</th><th>Plan</th><th>Amount</th><th>Start Date</th><th>Expiry Date</th><th>Status</th></tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+<script src="components.js"></script>
+<script>
+  document.getElementById('nav-placeholder').innerHTML = getTopNav('ADMIN');
+  document.getElementById('sidebar-placeholder').innerHTML = getSidebar();
+
+  let allHistory = [];
+  const planPrices = { 'Monthly': 99, 'Quarterly': 249, 'Annual': 799 };
+
+  async function loadHistory() {
+    try {
+      const res  = await fetch('http://localhost:3000/subscriptions-history');
+      const data = await res.json();
+      if (data.success) {
+        allHistory = data.data;
+        computeStats(allHistory);
+        renderTable(allHistory);
+      } else {
+        showErr('Server error: ' + data.message);
+      }
+    } catch (err) {
+      console.error('Purchase history error:', err);
+      showErr('Cannot connect to server. Is server.js running?');
+    }
+  }
+
+  function showErr(msg) {
+    document.getElementById('historyBody').innerHTML =
+      '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--red)">' + msg + '</td></tr>';
+    showToast(msg, 'error');
+  }
+
+  function computeStats(data) {
+    document.getElementById('stat-total').textContent   = data.length;
+    document.getElementById('stat-active').textContent  = data.filter(s => s.status === 'Active').length;
+    document.getElementById('stat-expired').textContent = data.filter(s => s.status === 'Expired').length;
+
+    const revenue = data.reduce((sum, s) => sum + (planPrices[s.plan] || 0), 0);
+    document.getElementById('stat-revenue').textContent = '\u20b9' + revenue.toLocaleString('en-IN');
+
+    const m = data.filter(s => s.plan === 'Monthly');
+    const q = data.filter(s => s.plan === 'Quarterly');
+    const a = data.filter(s => s.plan === 'Annual');
+
+    document.getElementById('rev-monthly').textContent   = '\u20b9' + (m.length * 99).toLocaleString('en-IN');
+    document.getElementById('cnt-monthly').textContent   = m.length + ' purchases';
+    document.getElementById('rev-quarterly').textContent = '\u20b9' + (q.length * 249).toLocaleString('en-IN');
+    document.getElementById('cnt-quarterly').textContent = q.length + ' purchases';
+    document.getElementById('rev-annual').textContent    = '\u20b9' + (a.length * 799).toLocaleString('en-IN');
+    document.getElementById('cnt-annual').textContent    = a.length + ' purchases';
+  }
+
+  function renderTable(data) {
+    document.getElementById('historyCount').textContent = data.length + ' Records';
+    const tbody = document.getElementById('historyBody');
+    if (!data.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">No subscription records found</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map(s =>
+      '<tr>' +
+      '<td style="color:var(--muted)">' + String(s.id).padStart(3,'0') + '</td>' +
+      '<td><div style="font-size:13px;font-weight:500">' + (s.student_name||'N/A') + '</div>' +
+      '<div style="font-size:11px;color:var(--muted)">' + (s.student_email||'') + '</div></td>' +
+      '<td><span class="badge badge-gold">' + s.plan + '</span></td>' +
+      '<td style="font-weight:600;color:var(--gold)">\u20b9' + (planPrices[s.plan]||0) + '</td>' +
+      '<td style="font-size:13px">' + (s.start_date ? new Date(s.start_date).toLocaleDateString('en-IN') : 'N/A') + '</td>' +
+      '<td style="font-size:13px">' + (s.end_date   ? new Date(s.end_date).toLocaleDateString('en-IN')   : 'N/A') + '</td>' +
+      '<td><span class="badge ' + (s.status==='Active'?'badge-green':'badge-red') + '">' + s.status + '</span></td>' +
+      '</tr>'
+    ).join('');
+  }
+
+  function filterHistory() {
+    const q  = document.getElementById('searchInput').value.toLowerCase();
+    const pl = document.getElementById('planFilter').value;
+    const st = document.getElementById('statusFilter').value;
+    renderTable(allHistory.filter(s =>
+      (!q  || (s.student_name||'').toLowerCase().includes(q) || s.plan.toLowerCase().includes(q)) &&
+      (!pl || s.plan === pl) &&
+      (!st || s.status === st)
+    ));
+  }
+
+  loadHistory();
+</script>
+</body>
+</html>

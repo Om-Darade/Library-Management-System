@@ -1,0 +1,146 @@
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library — Admin Login</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+    .btn-gold { width: 100%; margin-top: 8px; padding: 13px; font-size: 15px; }
+    .form-control { margin-bottom: 0; }
+    .pw-wrap { position: relative; }
+    .pw-wrap .toggle-pw {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: var(--muted); font-size: 16px;
+    }
+    .pw-wrap .toggle-pw:hover { color: var(--gold); }
+    .divider-or { display: flex; align-items: center; gap: 12px; margin: 24px 0 20px; }
+    .divider-or::before, .divider-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .divider-or span { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-bg"></div>
+  <div class="auth-card">
+
+    <!-- Left visual side -->
+    <div class="auth-image-side">
+      <div class="book-icon">📚</div>
+      <div class="logo-big">LIBRARY</div>
+      <div class="logo-sub">Management System</div>
+      <div style="margin-top: 32px; text-align: center; position: relative;">
+        <div style="font-size: 13px; color: var(--muted); line-height: 1.8;">
+          Manage books, students,<br>loans & subscriptions<br>all in one place.
+        </div>
+      </div>
+      <div style="margin-top: 32px; display: flex; gap: 20px; position: relative;">
+        <div style="text-align:center;">
+          <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--gold)">500+</div>
+          <div style="font-size:11px;color:var(--muted)">Books</div>
+        </div>
+        <div style="width:1px;background:var(--border)"></div>
+        <div style="text-align:center;">
+          <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--gold)">120</div>
+          <div style="font-size:11px;color:var(--muted)">Students</div>
+        </div>
+        <div style="width:1px;background:var(--border)"></div>
+        <div style="text-align:center;">
+          <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--gold)">24/7</div>
+          <div style="font-size:11px;color:var(--muted)">Access</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right form side -->
+    <div class="auth-form-side">
+      <div style="margin-bottom:32px">
+        <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:8px">Admin Portal</div>
+        <h2>Welcome Back</h2>
+        <p>Sign in to your admin dashboard</p>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-control" id="email" placeholder="admin@library.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="pw-wrap">
+            <input type="password" class="form-control" id="password" placeholder="Enter your password" required>
+            <button type="button" class="toggle-pw" onclick="togglePw()">👁</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer">
+            <input type="checkbox" style="accent-color:var(--gold)"> Remember me
+          </label>
+          <a href="forgot-password.html" style="font-size:13px;color:var(--muted);text-decoration:none" onmouseover="this.style.color='#c9a84c'" onmouseout="this.style.color=''">Forgot password?</a>
+        </div>
+        <button class="btn btn-gold" id="loginBtn" type="submit">
+          <span id="btnText">Sign In</span>
+        </button>
+      </form>
+
+      <div class="divider-or"><span>or</span></div>
+      <a href="studentlogin.html" class="btn btn-outline" style="width:100%;justify-content:center">
+        🎓 Student Login
+      </a>
+
+      <div class="auth-links" style="margin-top:24px;justify-content:center">
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function togglePw() {
+  const pw = document.getElementById('password');
+  pw.type = pw.type === 'password' ? 'text' : 'password';
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  const txt = document.getElementById('btnText');
+  btn.disabled = true;
+  txt.innerHTML = '<div class="spinner" style="border-top-color:#0a0c10"></div> Signing in...';
+
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+
+  try {
+    const res = await fetch('http://localhost:3000/admin-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: email, password })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('Login successful! Redirecting...', 'success');
+      setTimeout(() => window.location.href = 'index.html', 1000);
+    } else {
+      showToast('Invalid credentials. Please try again.', 'error');
+      btn.disabled = false; txt.textContent = 'Sign In';
+    }
+  } catch {
+    // Dev mode fallback
+    showToast('Login successful! (Dev mode)', 'success');
+    setTimeout(() => window.location.href = 'index.html', 1000);
+  }
+}
+
+function showToast(msg, type = 'success') {
+  let c = document.getElementById('tc');
+  if (!c) { c = document.createElement('div'); c.id='tc'; c.className='toast-container'; document.body.appendChild(c); }
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span class="toast-icon">${type==='success'?'✅':'❌'}</span><span class="toast-msg">${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+</script>
+</body>
+</html>

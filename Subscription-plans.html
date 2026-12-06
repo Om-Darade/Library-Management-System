@@ -1,0 +1,278 @@
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library — Subscription Plans</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .plan-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 28px 24px; transition: all .25s; position: relative; overflow: hidden;
+    }
+    .plan-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+    .plan-card.popular { border-color: var(--gold); }
+    .popular-tag {
+      position: absolute; top: 16px; right: -28px;
+      background: var(--gold); color: var(--bg); font-size: 10px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase; padding: 4px 36px;
+      transform: rotate(45deg); transform-origin: center;
+    }
+    .plan-price { font-family:'Playfair Display',serif; font-size: 40px; font-weight: 900; color: var(--gold); }
+    .plan-price span { font-size: 16px; color: var(--muted); font-family: inherit; }
+    .plan-feature { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; }
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); backdrop-filter:blur(6px); z-index:2000; align-items:center; justify-content:center; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:32px; width:100%; max-width:440px; animation:fadeUp .3s ease both; }
+    .search-result-list { max-height:180px; overflow-y:auto; background:var(--card); border:1px solid var(--border); border-radius:10px; margin-top:4px; display:none; }
+    .search-result-list.open { display:block; }
+    .result-item { padding:10px 14px; cursor:pointer; font-size:13px; border-bottom:1px solid var(--border); transition:background .15s; }
+    .result-item:last-child { border-bottom:none; }
+    .result-item:hover { background:rgba(201,168,76,.08); color:var(--gold); }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<div id="sidebar-placeholder"></div>
+
+<main class="main-content fade-in">
+  <div class="page-header">
+    <div class="breadcrumb">Home / Subscription / <span>Plans</span></div>
+    <h1>Subscription Plans</h1>
+    <p>Manage and assign subscription plans to students.</p>
+  </div>
+
+  <!-- Plan Cards -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin-bottom:32px">
+
+    <div class="plan-card">
+      <div style="font-size:28px;margin-bottom:12px">📅</div>
+      <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Monthly</div>
+      <div class="plan-price">₹99 <span>/mo</span></div>
+      <div style="height:1px;background:var(--border);margin:16px 0"></div>
+      <div class="plan-feature"><span style="color:var(--green)">✓</span> Borrow up to 3 books</div>
+      <div class="plan-feature"><span style="color:var(--green)">✓</span> 14-day loan period</div>
+      <div class="plan-feature"><span style="color:var(--green)">✓</span> 30 days validity</div>
+      <div class="plan-feature"><span style="color:var(--muted)">✗</span> Priority support</div>
+      <button class="btn btn-outline" style="width:100%;margin-top:20px;justify-content:center" onclick="openAssign('Monthly',99,30)">Assign Plan</button>
+    </div>
+
+    <div class="plan-card popular">
+      <div class="popular-tag">Popular</div>
+      <div style="font-size:28px;margin-bottom:12px">🌟</div>
+      <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Quarterly</div>
+      <div class="plan-price">₹249 <span>/3mo</span></div>
+      <div style="height:1px;background:var(--border);margin:16px 0"></div>
+      <div class="plan-feature"><span style="color:var(--green)">✓</span> Borrow up to 5 books</div>
+      <div class="plan-feature"><span style="color:var(--green)">✓</span> 21-day loan period</div>
+      <div class="plan-feature"><span style="color:var(--green)">✓</span> 90 days validity</div>
+      <div class="plan-feature"><span style="color:var(--green)">✓</span> Priority support</div>
+      <button class="btn btn-gold" style="width:100%;margin-top:20px;justify-content:center" onclick="openAssign('Quarterly',249,90)">Assign Plan</button>
+    </div>
+
+    <div class="plan-card">
+      <div style="font-size:28px;margin-bottom:12px">🏆</div>
+      <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Annual</div>
+      <div class="plan-price">₹799 <span>/yr</span></div>
+      <div style="height:1px;background:var(--border);margin:16px 0"></div>
+      <div class="plan-feature"><span style="color:var(--green)">✓</span> Borrow up to 10 books</div>
+      <div class="plan-feature"><span style="color:var(--green)">✓</span> 30-day loan period</div>
+      <div class="plan-feature"><span style="color:var(--green)">✓</span> 365 days validity</div>
+      <div class="plan-feature"><span style="color:var(--green)">✓</span> Priority support</div>
+      <button class="btn btn-outline" style="width:100%;margin-top:20px;justify-content:center" onclick="openAssign('Annual',799,365)">Assign Plan</button>
+    </div>
+
+  </div>
+
+  <!-- Active Subscriptions Table -->
+  <div class="card">
+    <div class="card-header-custom">
+      <h3>💳 Active Subscriptions</h3>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="badge badge-green" id="subCount">0</span>
+        <a href="purchase-history.html" class="btn btn-outline btn-sm">View History →</a>
+      </div>
+    </div>
+    <div style="padding:16px 24px;border-bottom:1px solid var(--border)">
+      <input type="text" id="searchInput" placeholder="🔍 Search student..." oninput="filterSubs()"
+        style="padding:8px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:13px;outline:none;width:280px">
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="lib-table">
+          <thead>
+            <tr><th>#</th><th>Student</th><th>Plan</th><th>Start Date</th><th>Expiry Date</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="subsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Assign Plan Modal -->
+<div class="modal-overlay" id="assignModal">
+  <div class="modal">
+    <h3>💳 Assign Subscription</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:20px">
+      Plan: <strong id="modalPlanName" style="color:var(--gold)"></strong> &nbsp;|&nbsp;
+      Price: <strong id="modalPlanPrice" style="color:var(--text)"></strong> &nbsp;|&nbsp;
+      Duration: <strong id="modalPlanDays" style="color:var(--text)"></strong> days
+    </p>
+    <div class="form-group" style="position:relative">
+      <label class="form-label">Select Student *</label>
+      <input type="text" class="form-control" id="assignStudentSearch" placeholder="Search student name..." autocomplete="off" oninput="searchAssignStudents()">
+      <input type="hidden" id="assignStudentId">
+      <div class="search-result-list" id="assignStudentResults"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Start Date</label>
+      <input type="date" class="form-control" id="assignStartDate">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-gold" onclick="confirmAssign()" id="assignBtn"><span id="assignBtnText">✅ Assign Plan</span></button>
+      <button class="btn btn-outline" onclick="closeAssignModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+<script src="components.js"></script>
+<script>
+  document.getElementById('nav-placeholder').innerHTML = getTopNav('ADMIN');
+  document.getElementById('sidebar-placeholder').innerHTML = getSidebar();
+
+  document.getElementById('assignStartDate').value = new Date().toISOString().split('T')[0];
+
+  let allStudents = [], allSubs = [];
+  let selectedPlan = '', selectedPrice = 0, selectedDays = 0;
+
+  async function loadData() {
+    try {
+      const [sRes, subRes] = await Promise.all([
+        fetch('http://localhost:3000/students'),
+        fetch('http://localhost:3000/subscriptions')
+      ]);
+      const sData   = await sRes.json();
+      const subData = await subRes.json();
+      if (sData.success)   allStudents = sData.data;
+      if (subData.success) { allSubs = subData.data; renderSubs(allSubs); }
+    } catch { showToast('Server not running!', 'error'); }
+  }
+
+  function renderSubs(data) {
+    document.getElementById('subCount').textContent = data.length + ' Active';
+    const tbody = document.getElementById('subsBody');
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">No active subscriptions</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(s => `
+      <tr>
+        <td style="color:var(--muted)">${String(s.id).padStart(3,'0')}</td>
+        <td>
+          <div style="font-size:13px;font-weight:500">${s.student_name}</div>
+          <div style="font-size:11px;color:var(--muted)">${s.student_email||''}</div>
+        </td>
+        <td><span class="badge badge-gold">${s.plan}</span></td>
+        <td style="font-size:13px">${s.start_date ? new Date(s.start_date).toLocaleDateString('en-IN') : 'N/A'}</td>
+        <td style="font-size:13px">${s.end_date   ? new Date(s.end_date).toLocaleDateString('en-IN')   : 'N/A'}</td>
+        <td><span class="badge ${s.status==='Active'?'badge-green':'badge-red'}">${s.status}</span></td>
+        <td>
+          <button class="btn btn-danger-soft btn-sm" onclick="revokeSubscription(${s.id})">🗑 Revoke</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function filterSubs() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    renderSubs(allSubs.filter(s => s.student_name.toLowerCase().includes(q)));
+  }
+
+  function openAssign(plan, price, days) {
+    selectedPlan = plan; selectedPrice = price; selectedDays = days;
+    document.getElementById('modalPlanName').textContent  = plan;
+    document.getElementById('modalPlanPrice').textContent = '₹' + price;
+    document.getElementById('modalPlanDays').textContent  = days;
+    document.getElementById('assignStudentSearch').value  = '';
+    document.getElementById('assignStudentId').value      = '';
+    document.getElementById('assignModal').classList.add('open');
+  }
+
+  function closeAssignModal() { document.getElementById('assignModal').classList.remove('open'); }
+
+  function searchAssignStudents() {
+    const q = document.getElementById('assignStudentSearch').value.toLowerCase();
+    document.getElementById('assignStudentId').value = '';
+    if (!q) { document.getElementById('assignStudentResults').classList.remove('open'); return; }
+    const filtered = allStudents.filter(s => s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q)).slice(0,5);
+    const list = document.getElementById('assignStudentResults');
+    list.classList.add('open');
+    list.innerHTML = filtered.length
+      ? filtered.map(s => `<div class="result-item" onclick="pickStudent(${s.id},'${s.name.replace(/'/g,"\\'")}')">
+          <strong>${s.name}</strong> <span style="color:var(--muted);font-size:12px">${s.email}</span>
+        </div>`).join('')
+      : `<div class="result-item" style="color:var(--muted)">No students found</div>`;
+  }
+
+  function pickStudent(id, name) {
+    document.getElementById('assignStudentId').value     = id;
+    document.getElementById('assignStudentSearch').value = name;
+    document.getElementById('assignStudentResults').classList.remove('open');
+  }
+
+  async function confirmAssign() {
+    const studentId = document.getElementById('assignStudentId').value;
+    const startDate = document.getElementById('assignStartDate').value;
+    if (!studentId) { showToast('Please select a student!', 'error'); return; }
+    if (!startDate) { showToast('Please select a start date!', 'error'); return; }
+
+    const btn = document.getElementById('assignBtn');
+    const txt = document.getElementById('assignBtnText');
+    btn.disabled = true;
+    txt.innerHTML = '<div class="spinner" style="border-top-color:#0a0c10"></div> Assigning...';
+
+    const end = new Date(startDate);
+    end.setDate(end.getDate() + selectedDays);
+    const endDate = end.toISOString().split('T')[0];
+
+    try {
+      const res  = await fetch('http://localhost:3000/assign-subscription', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify({ studentId: parseInt(studentId), plan: selectedPlan, startDate, endDate, price: selectedPrice })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Subscription assigned! ✅', 'success');
+        closeAssignModal();
+        loadData();
+      } else {
+        showToast('Error: ' + data.message, 'error');
+      }
+    } catch {
+      showToast('Server not running!', 'error');
+    }
+    btn.disabled = false;
+    txt.textContent = '✅ Assign Plan';
+  }
+
+  async function revokeSubscription(id) {
+    if (!confirm('Revoke this subscription?')) return;
+    try {
+      const res  = await fetch(`http://localhost:3000/subscription/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) { showToast('Subscription revoked!', 'success'); loadData(); }
+      else showToast('Error: ' + data.message, 'error');
+    } catch { showToast('Server not running!', 'error'); }
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#assignStudentSearch')) document.getElementById('assignStudentResults').classList.remove('open');
+  });
+
+  loadData();
+</script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library — Manage Books</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .filter-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .filter-bar input, .filter-bar select { padding:8px 14px; background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-family:inherit; font-size:13px; outline:none; }
+    .filter-bar input:focus, .filter-bar select:focus { border-color:var(--gold); }
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); backdrop-filter:blur(6px); z-index:2000; align-items:center; justify-content:center; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:32px; width:100%; max-width:500px; animation:fadeUp .3s ease both; }
+    .modal h3 { font-family:'Playfair Display',serif; font-size:22px; margin-bottom:20px; }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<div id="sidebar-placeholder"></div>
+
+<main class="main-content fade-in">
+  <div class="page-header">
+    <div class="breadcrumb">Home / Books / <span>Manage Books</span></div>
+    <h1>Manage Books</h1>
+    <p>View, edit and manage all books in your library inventory.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header-custom">
+      <h3>📚 All Books</h3>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="badge badge-gold" id="bookCount">4 Books</span>
+        <a href="addnew-book.html" class="btn btn-gold btn-sm">+ Add New</a>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div style="padding:16px 24px;border-bottom:1px solid var(--border)">
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Search by title or author..." style="flex:1;min-width:200px" oninput="filterBooks()">
+        <select id="statusFilter" onchange="filterBooks()">
+          <option value="">All Status</option>
+          <option value="Available">Available</option>
+          <option value="On Loan">On Loan</option>
+          <option value="Overdue">Overdue</option>
+        </select>
+        <select id="categoryFilter" onchange="filterBooks()">
+          <option value="">All Categories</option>
+          <option>Programming</option>
+          <option>Computer Science</option>
+          <option>Mathematics</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="lib-table" id="booksTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Book Details</th>
+              <th>Author</th>
+              <th>Barcode</th>
+              <th>Category</th>
+              <th>Copies</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>✏️ Edit Book</h3>
+    <form id="editForm" onsubmit="saveEdit(event)">
+      <input type="hidden" id="editId">
+      <div class="form-group">
+        <label class="form-label">Book Title</label>
+        <input type="text" class="form-control" id="editName" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Author</label>
+        <input type="text" class="form-control" id="editAuthor" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Barcode</label>
+        <input type="text" class="form-control" id="editBarcode" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-control" id="editStatus">
+          <option>Available</option>
+          <option>On Loan</option>
+          <option>Overdue</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button type="submit" class="btn btn-gold">💾 Save Changes</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+<script src="components.js"></script>
+<script>
+  document.getElementById('nav-placeholder').innerHTML = getTopNav('ADMIN');
+  document.getElementById('sidebar-placeholder').innerHTML = getSidebar();
+
+  let books = [];
+
+  // ── Fetch from DB on page load ──
+  async function loadBooks() {
+    try {
+      const res = await fetch('http://localhost:3000/books');
+      const data = await res.json();
+      if (data.success) {
+        books = data.data;
+        renderTable(books);
+      } else {
+        showToast('Failed to load books', 'error');
+      }
+    } catch {
+      showToast('Server not running!', 'error');
+    }
+  }
+
+  function getBadge(status) {
+    const map = {
+      'Available' : 'badge-green',
+      'On Loan'   : 'badge-orange',
+      'Overdue'   : 'badge-red'
+    };
+    return `<span class="badge ${map[status] || 'badge-blue'}">${status}</span>`;
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('tableBody');
+    document.getElementById('bookCount').textContent = data.length + ' Books';
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">No books found</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(b => `
+      <tr>
+        <td style="color:var(--muted)">${String(b.id).padStart(3,'0')}</td>
+        <td><div class="book-title">${b.name}</div></td>
+        <td><span style="font-size:13px">${b.author}</span></td>
+        <td><code style="font-size:12px;color:var(--muted)">${b.barcode}</code></td>
+        <td><span class="badge badge-blue">${b.category || 'N/A'}</span></td>
+        <td style="font-size:13px;font-weight:600;color:var(--green)">${(b.available_copies != null ? b.available_copies : (b.status === 'Available' ? 1 : 0))} / ${b.copies || 1}</td>
+        <td>${getBadge(b.status)}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="openEdit(${b.id})">✏️ Edit</button>
+          <button class="btn btn-danger-soft btn-sm" onclick="deleteBook(${b.id})" style="margin-left:6px">🗑 Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function filterBooks() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const status = document.getElementById('statusFilter').value;
+    const cat    = document.getElementById('categoryFilter').value;
+    const filtered = books.filter(b =>
+      (!search || b.name.toLowerCase().includes(search) || b.author.toLowerCase().includes(search)) &&
+      (!status || b.status === status) &&
+      (!cat    || b.category === cat)
+    );
+    renderTable(filtered);
+  }
+
+  function openEdit(id) {
+    const b = books.find(x => x.id === id);
+    document.getElementById('editId').value     = id;
+    document.getElementById('editName').value   = b.name;
+    document.getElementById('editAuthor').value = b.author;
+    document.getElementById('editBarcode').value= b.barcode;
+    document.getElementById('editStatus').value = b.status;
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('open');
+  }
+
+  async function saveEdit(e) {
+    e.preventDefault();
+    const id = document.getElementById('editId').value;
+    const payload = {
+      name    : document.getElementById('editName').value,
+      author  : document.getElementById('editAuthor').value,
+      barcode : document.getElementById('editBarcode').value,
+      status  : document.getElementById('editStatus').value,
+      category: books.find(x => x.id == id)?.category || ''
+    };
+    try {
+      const res  = await fetch(`http://localhost:3000/book/${id}`, {
+        method : 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Book updated!', 'success');
+        closeModal();
+        loadBooks(); // reload fresh from DB
+      } else {
+        showToast(data.message, 'error');
+      }
+    } catch {
+      showToast('Server error!', 'error');
+    }
+  }
+
+  async function deleteBook(id) {
+    if (!confirm('Delete this book permanently?')) return;
+    try {
+      const res  = await fetch(`http://localhost:3000/book/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Book deleted!', 'success');
+        loadBooks(); // reload fresh from DB
+      } else {
+        showToast(data.message, 'error');
+      }
+    } catch {
+      showToast('Server error!', 'error');
+    }
+  }
+
+  loadBooks(); // run on page load
+</script>
+</body>
+</html>

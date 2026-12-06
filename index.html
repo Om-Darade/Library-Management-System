@@ -1,0 +1,329 @@
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library — Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .activity-info {
+      flex: 1;
+    }
+
+    .activity-info .title {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .activity-info .time {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .chart-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 80px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(to top, var(--gold), var(--gold2));
+      opacity: .7;
+      transition: opacity .2s;
+    }
+
+    .bar:hover {
+      opacity: 1;
+    }
+
+    .chart-labels {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .chart-labels span {
+      flex: 1;
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .quick-action {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--text);
+      transition: all .2s;
+      cursor: pointer;
+    }
+
+    .quick-action:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      color: var(--text);
+    }
+
+    .quick-action .qa-icon {
+      font-size: 24px;
+    }
+
+    .quick-action .qa-label {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .quick-action .qa-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="nav-placeholder"></div>
+  <div id="sidebar-placeholder"></div>
+
+  <main class="main-content fade-in">
+    <div class="page-header">
+      <div class="breadcrumb">Home / <span>Dashboard</span></div>
+      <h1>Dashboard</h1>
+      <p>Welcome back, Admin! Here's what's happening in your library today.</p>
+    </div>
+
+    <!-- Stat Cards -->
+    <!-- Card 1 -->
+    <div class="stat-card gold fade-in delay-1">
+      <div class="icon" style="background:rgba(201,168,76,.15)">📚</div>
+      <div class="value" id="stat-books">...</div> <!-- ← add id here -->
+      <div class="label">Total Books</div>
+      <div class="trend" style="color:var(--green)">↑ 12 added this month</div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="stat-card blue fade-in delay-2">
+      <div class="icon" style="background:rgba(79,142,247,.15)">🎓</div>
+      <div class="value" id="stat-students">...</div> <!-- ← add id here -->
+      <div class="label">Students Enrolled</div>
+      <div class="trend" style="color:var(--green)">↑ 8 new this week</div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="stat-card green fade-in delay-3">
+      <div class="icon" style="background:rgba(34,197,94,.15)">🔖</div>
+      <div class="value" id="stat-loans">...</div> <!-- ← add id here -->
+      <div class="label">Active Loans</div>
+      <div class="trend" style="color:var(--orange)">5 due this week</div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="stat-card red fade-in delay-4">
+      <div class="icon" style="background:rgba(239,68,68,.15)">⚠️</div>
+      <div class="value" id="stat-overdue">...</div> <!-- ← add id here -->
+      <div class="label">Overdue Books</div>
+      <div class="trend" style="color:var(--red)">Action required</div>
+    </div>
+
+    <!-- Middle Row -->
+  
+
+    <!-- Quick Actions -->
+    <div class="card fade-in delay-3" style="margin-bottom:24px">
+      <div class="card-header-custom">
+        <h3>⚡ Quick Actions</h3>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+          <a href="addnew-book.html" class="quick-action">
+            <span class="qa-icon">📗</span>
+            <div>
+              <div class="qa-label">Add Book</div>
+              <div class="qa-sub">Add to inventory</div>
+            </div>
+          </a>
+          <a href="addstudent.html" class="quick-action">
+            <span class="qa-icon">👤</span>
+            <div>
+              <div class="qa-label">Add Student</div>
+              <div class="qa-sub">Register new student</div>
+            </div>
+          </a>
+          <a href="manage-book.html" class="quick-action">
+            <span class="qa-icon">📋</span>
+            <div>
+              <div class="qa-label">Manage Books</div>
+              <div class="qa-sub">View all books</div>
+            </div>
+          </a>
+          <a href="managestudent.html" class="quick-action">
+            <span class="qa-icon">🎓</span>
+            <div>
+              <div class="qa-label">Manage Students</div>
+              <div class="qa-sub">View all students</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Books Table -->
+    <div class="card fade-in delay-4">
+      <div class="card-header-custom">
+        <h3>📚 Recently Added Books</h3>
+        <a href="manage-book.html" class="btn btn-outline btn-sm">View All →</a>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table class="lib-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Book Name</th>
+                <th>Author</th>
+                <th>Barcode</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recent-books-body">
+              <tr>
+                <td style="color:var(--muted)">001</td>
+                <td>
+                  <div class="book-title">Python Programming</div>
+                  <div class="sub-text">Programming</div>
+                </td>
+                <td>Mark Lutz</td>
+                <td><code style="font-size:12px;color:var(--muted)">BC-2024-001</code></td>
+                <td><span class="badge badge-green">Available</span></td>
+              </tr>
+              <tr>
+                <td style="color:var(--muted)">002</td>
+                <td>
+                  <div class="book-title">Data Structures & Algorithms</div>
+                  <div class="sub-text">Computer Science</div>
+                </td>
+                <td>Thomas Cormen</td>
+                <td><code style="font-size:12px;color:var(--muted)">BC-2024-002</code></td>
+                <td><span class="badge badge-orange">On Loan</span></td>
+              </tr>
+              <tr>
+                <td style="color:var(--muted)">003</td>
+                <td>
+                  <div class="book-title">Java: The Complete Reference</div>
+                  <div class="sub-text">Programming</div>
+                </td>
+                <td>Herbert Schildt</td>
+                <td><code style="font-size:12px;color:var(--muted)">BC-2024-003</code></td>
+                <td><span class="badge badge-green">Available</span></td>
+              </tr>
+              <tr>
+                <td style="color:var(--muted)">004</td>
+                <td>
+                  <div class="book-title">Operating Systems</div>
+                  <div class="sub-text">Systems</div>
+                </td>
+                <td>Silberschatz</td>
+                <td><code style="font-size:12px;color:var(--muted)">BC-2024-004</code></td>
+                <td><span class="badge badge-red">Overdue</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="components.js"></script>
+  <script>
+    document.getElementById('nav-placeholder').innerHTML = getTopNav('ADMIN');
+    document.getElementById('sidebar-placeholder').innerHTML = getSidebar('dashboard');
+
+    // ── Load live stats from DB ──
+    async function loadStats() {
+      try {
+        const res = await fetch('http://localhost:3000/stats');
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('stat-books').textContent = data.data.totalBooks;
+          document.getElementById('stat-students').textContent = data.data.totalStudents;
+          document.getElementById('stat-loans').textContent = data.data.activeLoans;
+          document.getElementById('stat-overdue').textContent = data.data.overdueBooks;
+        }
+      } catch { /* server offline — keep placeholder values */ }
+    }
+
+    // ── Load recent activity ──
+    async function loadActivity() {
+      try {
+        const res = await fetch('http://localhost:3000/recent-activity');
+        const data = await res.json();
+        if (!data.success || !data.data.length) return;
+        const icons = { loan: '🔖', student: '🎓', book: '📗' };
+        const badges = { loan: 'badge-green', student: 'badge-gold', book: 'badge-blue' };
+        const labels = { loan: 'Loan', student: 'New', book: 'Added' };
+        document.getElementById('activity-list').innerHTML = data.data.map(a => `
+        <div class="activity-item">
+          <div class="activity-dot" style="background:var(--green)"></div>
+          <div class="activity-info">
+            <div class="title">${a.title}</div>
+            <div class="time">${new Date(a.time).toLocaleString()}</div>
+          </div>
+          <span class="badge ${badges[a.type]}">${labels[a.type]}</span>
+        </div>`).join('');
+      } catch { }
+    }
+
+    // ── Load recent books table ──
+    async function loadBooks() {
+      try {
+        const res = await fetch('http://localhost:3000/books');
+        const data = await res.json();
+        if (!data.success) return;
+        const statusMap = { 'Available': 'badge-green', 'On Loan': 'badge-orange', 'Overdue': 'badge-red' };
+        document.getElementById('recent-books-body').innerHTML = data.data.slice(0, 5).map(b => `
+        <tr>
+          <td style="color:var(--muted)">${String(b.id).padStart(3, '0')}</td>
+          <td><div class="book-title">${b.name}</div><div class="sub-text">${b.category || ''}</div></td>
+          <td>${b.author}</td>
+          <td><code style="font-size:12px;color:var(--muted)">${b.barcode}</code></td>
+          <td><span class="badge ${statusMap[b.status] || 'badge-blue'}">${b.status}</span></td>
+        </tr>`).join('');
+      } catch { }
+    }
+
+    loadStats();
+    loadActivity();
+    loadBooks();
+  </script>
+</body>
+
+</html>

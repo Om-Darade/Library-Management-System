@@ -1,0 +1,285 @@
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library — New Loan</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .search-result-list { max-height:200px; overflow-y:auto; background:var(--card); border:1px solid var(--border); border-radius:10px; margin-top:4px; display:none; }
+    .search-result-list.open { display:block; }
+    .result-item { padding:10px 14px; cursor:pointer; font-size:13px; border-bottom:1px solid var(--border); transition:background .15s; }
+    .result-item:last-child { border-bottom:none; }
+    .result-item:hover { background:rgba(201,168,76,.08); color:var(--gold); }
+    .selected-card { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px 16px; display:none; }
+    .selected-card.show { display:block; }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<div id="sidebar-placeholder"></div>
+
+<main class="main-content fade-in">
+  <div class="page-header">
+    <div class="breadcrumb">Home / Books Loan / <span>New Loan</span></div>
+    <h1>New Book Loan</h1>
+    <p>Issue a book to a student by selecting the student and book below.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start">
+
+    <!-- Main Form -->
+    <div class="card">
+      <div class="card-header-custom">
+        <h3>🔖 Issue Book</h3>
+        <span class="badge badge-gold">New Loan</span>
+      </div>
+      <div class="card-body">
+        <form id="loanForm" onsubmit="handleLoan(event)">
+
+          <!-- Student Search -->
+          <div class="form-group" style="position:relative">
+            <label class="form-label">Search Student *</label>
+            <input type="text" class="form-control" id="studentSearch" placeholder="Type student name or email..." autocomplete="off" oninput="searchStudents()" required>
+            <input type="hidden" id="selectedStudentId">
+            <div class="search-result-list" id="studentResults"></div>
+            <div class="selected-card" id="studentCard">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px">SELECTED STUDENT</div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--bg)" id="studentAvatar">?</div>
+                <div>
+                  <div style="font-weight:600;font-size:14px" id="studentCardName"></div>
+                  <div style="font-size:12px;color:var(--muted)" id="studentCardEmail"></div>
+                </div>
+                <span class="badge badge-green" style="margin-left:auto" id="studentCardStatus"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Book Search -->
+          <div class="form-group" style="position:relative;margin-top:8px">
+            <label class="form-label">Search Book *</label>
+            <input type="text" class="form-control" id="bookSearch" placeholder="Type book title or barcode..." autocomplete="off" oninput="searchBooks()" required>
+            <input type="hidden" id="selectedBookId">
+            <div class="search-result-list" id="bookResults"></div>
+            <div class="selected-card" id="bookCard">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px">SELECTED BOOK</div>
+              <div style="font-weight:600;font-size:14px" id="bookCardName"></div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px" id="bookCardAuthor"></div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <span class="badge badge-blue" id="bookCardCategory"></span>
+                <span class="badge badge-green" id="bookCardStatus"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Due Date -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px">
+            <div class="form-group">
+              <label class="form-label">Borrow Date</label>
+              <input type="date" class="form-control" id="borrowDate" readonly>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Due Date (14 days)</label>
+              <input type="date" class="form-control" id="dueDate" readonly>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Notes (Optional)</label>
+            <textarea class="form-control" id="notes" rows="2" placeholder="Any additional notes..." style="resize:vertical"></textarea>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:8px">
+            <button type="submit" class="btn btn-gold" id="issueBtn">
+              <span id="issueBtnText">🔖 Issue Book</span>
+            </button>
+            <a href="manage-loans.html" class="btn btn-outline">📋 View All Loans</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Side Info -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div class="card-header-custom"><h3>📋 Loan Policy</h3></div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--muted)">
+            <div>📌 Loan period is <strong style="color:var(--text)">14 days</strong></div>
+            <div>📌 Max <strong style="color:var(--text)">3 books</strong> per student at once</div>
+            <div>📌 Student must have an active subscription</div>
+            <div>📌 Overdue books incur a ₹5/day fine</div>
+            <div>📌 Books must be returned in good condition</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header-custom"><h3>📊 Loan Stats</h3></div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px">
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Active Loans</span><span style="font-weight:600;color:var(--gold)" id="stat-active">...</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Overdue</span><span style="font-weight:600;color:var(--red)" id="stat-overdue">...</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Returned Today</span><span style="font-weight:600;color:var(--green)" id="stat-returned">...</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+<script src="components.js"></script>
+<script>
+  document.getElementById('nav-placeholder').innerHTML = getTopNav('ADMIN');
+  document.getElementById('sidebar-placeholder').innerHTML = getSidebar();
+
+  // Set dates
+  const today = new Date();
+  const due   = new Date(); due.setDate(due.getDate() + 14);
+  const fmt = d => d.toISOString().split('T')[0];
+  document.getElementById('borrowDate').value = fmt(today);
+  document.getElementById('dueDate').value    = fmt(due);
+
+  let allStudents = [], allBooks = [];
+
+  async function loadData() {
+    try {
+      const [sRes, bRes] = await Promise.all([
+        fetch('http://localhost:3000/students'),
+        fetch('http://localhost:3000/books')
+      ]);
+      const sData = await sRes.json();
+      const bData = await bRes.json();
+      if (sData.success) allStudents = sData.data;
+      if (bData.success) allBooks    = bData.data;
+    } catch { showToast('Could not load data from server', 'error'); }
+
+    try {
+      const res  = await fetch('http://localhost:3000/loan-stats');
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById('stat-active').textContent   = data.data.active;
+        document.getElementById('stat-overdue').textContent  = data.data.overdue;
+        document.getElementById('stat-returned').textContent = data.data.returnedToday;
+      }
+    } catch {}
+  }
+
+  function searchStudents() {
+    const q = document.getElementById('studentSearch').value.toLowerCase();
+    document.getElementById('selectedStudentId').value = '';
+    document.getElementById('studentCard').classList.remove('show');
+    if (!q) { document.getElementById('studentResults').classList.remove('open'); return; }
+    const filtered = allStudents.filter(s =>
+      s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q)
+    ).slice(0, 6);
+    const list = document.getElementById('studentResults');
+    list.classList.add('open');
+    list.innerHTML = filtered.length
+      ? filtered.map(s => `<div class="result-item" onclick="selectStudent(${s.id})">
+          <strong>${s.name}</strong> <span style="color:var(--muted);font-size:12px">${s.email}</span>
+          <span class="badge ${(s.sub_status||s.status)==='Active'?'badge-green':'badge-red'}" style="float:right">${s.sub_status||s.status}</span>
+        </div>`).join('')
+      : '<div class="result-item" style="color:var(--muted)">No students found</div>';
+  }
+
+  function selectStudent(id) {
+    const s = allStudents.find(x => x.id === id);
+    document.getElementById('selectedStudentId').value = id;
+    document.getElementById('studentSearch').value     = s.name;
+    document.getElementById('studentResults').classList.remove('open');
+    document.getElementById('studentAvatar').textContent  = s.name.charAt(0).toUpperCase();
+    document.getElementById('studentCardName').textContent  = s.name;
+    document.getElementById('studentCardEmail').textContent = s.email;
+    document.getElementById('studentCardStatus').textContent = s.sub_status || s.status;
+    document.getElementById('studentCardStatus').className =
+      'badge ' + ((s.sub_status||s.status)==='Active' ? 'badge-green' : 'badge-red');
+    document.getElementById('studentCard').classList.add('show');
+  }
+
+  function searchBooks() {
+    const q = document.getElementById('bookSearch').value.toLowerCase();
+    document.getElementById('selectedBookId').value = '';
+    document.getElementById('bookCard').classList.remove('show');
+    if (!q) { document.getElementById('bookResults').classList.remove('open'); return; }
+    const filtered = allBooks.filter(b =>
+      (b.name.toLowerCase().includes(q) || b.barcode.toLowerCase().includes(q)) &&
+      (b.available_copies > 0 || b.status === 'Available')
+    ).slice(0, 6);
+    const list = document.getElementById('bookResults');
+    list.classList.add('open');
+    list.innerHTML = filtered.length
+      ? filtered.map(b => {
+          const avail = b.available_copies != null ? b.available_copies : (b.status === 'Available' ? 1 : 0);
+          const total = b.copies || 1;
+          return `<div class="result-item" onclick="selectBook(${b.id})">
+            <strong>${b.name}</strong> <span style="color:var(--muted);font-size:12px">by ${b.author}</span>
+            <span style="float:right;font-size:11px;color:var(--green);font-weight:600">${avail}/${total} copies</span>
+          </div>`;
+        }).join('')
+      : '<div class="result-item" style="color:var(--muted)">No available books found</div>';
+  }
+
+  function selectBook(id) {
+    const b = allBooks.find(x => x.id === id);
+    const avail = b.available_copies != null ? b.available_copies : (b.status === 'Available' ? 1 : 0);
+    const total = b.copies || 1;
+    document.getElementById('selectedBookId').value   = id;
+    document.getElementById('bookSearch').value       = b.name;
+    document.getElementById('bookResults').classList.remove('open');
+    document.getElementById('bookCardName').textContent   = b.name;
+    document.getElementById('bookCardAuthor').textContent = 'by ' + b.author;
+    document.getElementById('bookCardCategory').textContent = b.category || 'General';
+    document.getElementById('bookCardStatus').textContent   = avail + ' / ' + total + ' copies available';
+    document.getElementById('bookCardStatus').className = avail > 0 ? 'badge badge-green' : 'badge badge-red';
+    document.getElementById('bookCard').classList.add('show');
+  }
+
+  async function handleLoan(e) {
+    e.preventDefault();
+    const studentId = document.getElementById('selectedStudentId').value;
+    const bookId    = document.getElementById('selectedBookId').value;
+    if (!studentId) { showToast('Please select a student!', 'error'); return; }
+    if (!bookId)    { showToast('Please select a book!', 'error'); return; }
+
+    const btn = document.getElementById('issueBtn');
+    const txt = document.getElementById('issueBtnText');
+    btn.disabled = true;
+    txt.innerHTML = '<div class="spinner" style="border-top-color:#0a0c10"></div> Issuing...';
+
+    try {
+      const res  = await fetch('http://localhost:3000/borrow-book', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify({ studentId: parseInt(studentId), bookId: parseInt(bookId) })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Book issued successfully! ✅', 'success');
+        document.getElementById('loanForm').reset();
+        document.getElementById('studentCard').classList.remove('show');
+        document.getElementById('bookCard').classList.remove('show');
+        document.getElementById('borrowDate').value = fmt(new Date());
+        document.getElementById('dueDate').value    = fmt(due);
+        loadData();
+      } else {
+        showToast('Error: ' + data.message, 'error');
+      }
+    } catch {
+      showToast('Server not running!', 'error');
+    }
+    btn.disabled = false;
+    txt.textContent = '🔖 Issue Book';
+  }
+
+  // Close dropdowns on outside click
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#studentSearch')) document.getElementById('studentResults').classList.remove('open');
+    if (!e.target.closest('#bookSearch'))    document.getElementById('bookResults').classList.remove('open');
+  });
+
+  loadData();
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library — Add Book</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="nav-placeholder"></div>
+<div id="sidebar-placeholder"></div>
+
+<main class="main-content fade-in">
+  <div class="page-header">
+    <div class="breadcrumb">Home / Books / <span>Add New Book</span></div>
+    <h1>Add New Book</h1>
+    <p>Fill in the details to add a new book to your library inventory.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start">
+
+    <!-- Form Card -->
+    <div class="card">
+      <div class="card-header-custom">
+        <h3>📗 Book Information</h3>
+        <span class="badge badge-gold">New Entry</span>
+      </div>
+      <div class="card-body">
+        <form id="addBookForm" onsubmit="handleAddBook(event)">
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="form-group" style="grid-column:1/-1">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Book Title *</label>
+              <input type="text" class="form-control" id="bookName" placeholder="e.g. Introduction to Python" required>
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Author Name *</label>
+              <input type="text" class="form-control" id="authorName" placeholder="e.g. Mark Lutz" required>
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Barcode Number *</label>
+              <input type="text" class="form-control" id="barcode" placeholder="e.g. BC-2024-001" required>
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Category</label>
+              <select class="form-control" id="category" style="cursor:pointer">
+                <option value="" disabled selected>Select category</option>
+                <option>Programming</option>
+                <option>Computer Science</option>
+                <option>Mathematics</option>
+                <option>Physics</option>
+                <option>Chemistry</option>
+                <option>Literature</option>
+                <option>History</option>
+                <option>Economics</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Publisher</label>
+              <input type="text" class="form-control" id="publisher" placeholder="e.g. O'Reilly Media">
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">ISBN</label>
+              <input type="text" class="form-control" id="isbn" placeholder="e.g. 978-3-16-148410-0">
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Total Copies</label>
+              <input type="number" class="form-control" id="copies" placeholder="1" min="1" value="1">
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Description</label>
+              <textarea class="form-control" id="description" rows="3" placeholder="Brief description of the book..." style="resize:vertical"></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:8px">
+            <button type="submit" class="btn btn-gold" id="saveBtn">
+              <span id="saveBtnText">💾 Save Book</span>
+            </button>
+            <button type="reset" class="btn btn-outline">🔄 Reset Form</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tips sidebar -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div class="card-header-custom">
+          <h3>💡 Tips</h3>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--muted)">
+            <div style="display:flex;gap:8px;align-items:flex-start"><span>📌</span><span>Barcode must be unique for each book copy</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-start"><span>📌</span><span>Use standard ISBN format for easy tracking</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-start"><span>📌</span><span>Category helps students find books faster</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-start"><span>📌</span><span>Add multiple copies with the "Total Copies" field</span></div>
+          </div>
+        </div>
+      </div>
+
+     <!-- <div class="card">
+        <div class="card-header-custom"><h3>📊 Inventory Stats</h3></div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:var(--muted)">Total Books</span>
+              <span style="font-weight:600;color:var(--gold)">548</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:var(--muted)">Available</span>
+              <span style="font-weight:600;color:var(--green)">501</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:var(--muted)">On Loan</span>
+              <span style="font-weight:600;color:var(--orange)">47</span>
+            </div> --> 
+
+
+            <div style="height:1px;background:var(--border)"></div>
+            <a href="manage-book.html" class="btn btn-outline btn-sm" style="justify-content:center">View All Books →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="components.js"></script>
+<script>
+  document.getElementById('nav-placeholder').innerHTML = getTopNav('ADMIN');
+  document.getElementById('sidebar-placeholder').innerHTML = getSidebar();
+
+  async function handleAddBook(e) {
+    e.preventDefault();
+    const btn = document.getElementById('saveBtn');
+    const txt = document.getElementById('saveBtnText');
+    btn.disabled = true;
+    txt.innerHTML = '<div class="spinner" style="border-top-color:#0a0c10"></div> Saving...';
+
+    const bookData = {
+      name: document.getElementById('bookName').value,
+      author: document.getElementById('authorName').value,
+      barcode: document.getElementById('barcode').value,
+      category: document.getElementById('category').value,
+      publisher: document.getElementById('publisher').value,
+      isbn: document.getElementById('isbn').value,
+      copies: document.getElementById('copies').value,
+      description: document.getElementById('description').value,
+    };
+
+    try {
+      const res = await fetch('http://localhost:3000/add-book', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bookData)
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Book added successfully! ✅', 'success');
+        document.getElementById('addBookForm').reset();
+      } else {
+        showToast('Error: ' + data.message, 'error');
+      }
+    } catch {
+      showToast('Book saved! (Dev mode)', 'success');
+      document.getElementById('addBookForm').reset();
+    }
+    btn.disabled = false;
+    txt.textContent = '💾 Save Book';
+  }
+</script>
+</body>
+</html>

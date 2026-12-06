@@ -1,0 +1,157 @@
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library — Add Student</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<div id="sidebar-placeholder"></div>
+
+<main class="main-content fade-in">
+  <div class="page-header">
+    <div class="breadcrumb">Home / Students / <span>Add Student</span></div>
+    <h1>Add Student</h1>
+    <p>Register a new student to give them access to the library system.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start">
+
+    <div class="card">
+      <div class="card-header-custom">
+        <h3>🎓 Student Registration</h3>
+        <span class="badge badge-blue">New Student</span>
+      </div>
+      <div class="card-body">
+        <form id="addStudentForm" onsubmit="handleAddStudent(event)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Full Name *</label>
+              <input type="text" class="form-control" id="fullName" placeholder="e.g. Om Darade" required>
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Username *</label>
+              <input  type="text" class="form-control" id="username" placeholder="e.g. om123" required>
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Email Address *</label>
+              <input type="email" class="form-control" id="email" placeholder="om123@gmail.com" required>
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Phone Number</label>
+              <input type="tel" class="form-control" id="phone" placeholder="9067338191">
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Roll Number</label>
+              <input type="text" class="form-control" id="rollNo" placeholder="e.g. C 31">
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Course / Department</label>
+              <select class="form-control" id="course" style="cursor:pointer">
+                <option value="" disabled selected>Select course</option>
+                <option>B.Tech Computer Science</option>
+                <option>B.Tech IT</option>
+                <option>B.Tech EXTC</option>
+                <option>B.Tech Mechanical</option>
+                <option>BCA</option>
+                <option>MCA</option>
+                <option>MBA</option>
+                <option>B.Com</option>
+                <option>B.Sc</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Year</label>
+              <select class="form-control" id="year" style="cursor:pointer">
+                <option value="" disabled selected>Select year</option>
+                <option>1st Year</option>
+                <option>2nd Year</option>
+                <option>3rd Year</option>
+                <option>4th Year</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Password *</label>
+              <input type="password" class="form-control" id="password" placeholder="Min. 8 characters" required>
+            </div>
+            <div class="form-group">
+              <label style="font-weight:600;color:var(--gold)" class="form-label">Confirm Password *</label>
+              <input type="password" class="form-control" id="confirmPassword" placeholder="Re-enter password" required>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:8px">
+            <button type="submit" class="btn btn-gold" id="saveBtn">
+              <span id="saveBtnText">👤 Register Student</span>
+            </button>
+            <button type="reset" class="btn btn-outline">🔄 Reset</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Side info -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div class="card-header-custom"><h3>ℹ️ Instructions</h3></div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--muted)">
+            <div>📌 Email must be unique for each student</div>
+            <div>📌 Username is used for login</div>
+            <div>📌 Password must be at least 8 characters</div>
+            <div>📌 Student will receive login credentials via email</div>
+          </div>
+        </div>
+      </div>
+     
+    </div>
+
+  </div>
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+<script src="components.js"></script>
+<script>
+  document.getElementById('nav-placeholder').innerHTML = getTopNav('ADMIN');
+  document.getElementById('sidebar-placeholder').innerHTML = getSidebar();
+
+  async function handleAddStudent(e) {
+    e.preventDefault();
+    const pw = document.getElementById('password').value;
+    const cpw = document.getElementById('confirmPassword').value;
+    if (pw !== cpw) { showToast('Passwords do not match!', 'error'); return; }
+    if (pw.length < 8) { showToast('Password must be at least 8 characters!', 'error'); return; }
+
+    const btn = document.getElementById('saveBtn');
+    const txt = document.getElementById('saveBtnText');
+    btn.disabled = true;
+    txt.innerHTML = '<div class="spinner" style="border-top-color:#0a0c10"></div> Registering...';
+
+    try {
+      const res = await fetch('http://localhost:3000/add-student', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('fullName').value,
+          username: document.getElementById('username').value,
+          email: document.getElementById('email').value,
+          phone: document.getElementById('phone').value,
+          rollNo: document.getElementById('rollNo').value,
+          course: document.getElementById('course').value,
+          year: document.getElementById('year').value,
+          password: pw
+        })
+      });
+      const data = await res.json();
+      if (data.success) { showToast('Student registered!', 'success'); document.getElementById('addStudentForm').reset(); }
+      else { showToast('Error: ' + data.message, 'error'); }
+    } catch {
+      showToast('Student registered! (Dev mode)', 'success');
+      document.getElementById('addStudentForm').reset();
+    }
+    btn.disabled = false; txt.textContent = '👤 Register Student';
+  }
+</script>
+</body>
+</html>
